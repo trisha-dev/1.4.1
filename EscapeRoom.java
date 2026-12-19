@@ -32,8 +32,7 @@ public class EscapeRoom
   {
     // welcome message
     System.out.println("Welcome to EscapeRoom!");
-    System.out.println("Get to the other side of the room, avoiding walls and invisible traps,");
-    System.out.println("pick up all the prizes.\n");
+    System.out.println("Get to the other side of the room, while avoiding walls and invisible traps, and pick up all the prizes");
 
     GameGUI game = new GameGUI();
     game.createBoard();
@@ -47,9 +46,6 @@ public class EscapeRoom
     int score = 0;
 
     Scanner in = new Scanner(System.in);
-    String[] validCommands = { "right", "left", "up", "down", "r", "l", "u", "d",
-    "jump", "jr", "jumpleft", "jl", "jumpup", "ju", "jumpdown", "jd",
-    "pickup", "p", "spring", "s", "trap", "t", "quit", "q", "replay", "help", "?"};
 
     // set up game
     //Trisha
@@ -97,7 +93,7 @@ public class EscapeRoom
       }
       // pick up prize
       // pickupPrize gives points if theres a prize here and takes points away if there isnt
-      else if (command.equals("pickup") || command.equals("p")){
+      else if (command.equals("p")){
         int prize = game.pickupPrize();
         score = score + prize;
         // tell the player what happened
@@ -110,7 +106,7 @@ public class EscapeRoom
       }
       // check trap
       // just looks to see if theres a trap where the player is standing, no points change
-      else if (command.equals("trap") || command.equals("t")){
+      else if (command.equals("t")){
         if (game.isTrap(0,0)){
           System.out.println("watch out, theres a trap here!");
         }
@@ -120,7 +116,7 @@ public class EscapeRoom
       }
       // spring trap
       // we have to check if theres a trap first before springing it
-      else if (command.equals("spring") || command.equals("s")){
+      else if (command.equals("s")){
         if (game.isTrap(0,0)){
           // theres a trap so spring it and add the points
           score = score + game.springTrap(0,0);
@@ -142,7 +138,7 @@ public class EscapeRoom
       if (play && moved){
         if (move==0){
           // the move worked so add 1
-          score++;
+          score = score + 1;
         }
         else{
           // movePlayer gave back a penalty (hit a wall or went off the board)
