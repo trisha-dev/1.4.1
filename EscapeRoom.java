@@ -32,7 +32,8 @@ public class EscapeRoom
   {
     // welcome message
     System.out.println("Welcome to EscapeRoom!");
-    System.out.println("Get to the other side of the room, while avoiding walls and invisible traps, and pick up all the prizes");
+    System.out.println("Get to the other side of the room, avoiding walls and invisible traps,");
+    System.out.println("pick up all the prizes.\n");
 
     GameGUI game = new GameGUI();
     game.createBoard();
@@ -46,6 +47,9 @@ public class EscapeRoom
     int score = 0;
 
     Scanner in = new Scanner(System.in);
+    String[] validCommands = { "right", "left", "up", "down", "r", "l", "u", "d",
+    "jump", "jr", "jumpleft", "jl", "jumpup", "ju", "jumpdown", "jd",
+    "pickup", "p", "spring", "s", "trap", "t", "quit", "q", "replay", "help", "?"};
 
     // set up game
     //Trisha
@@ -105,27 +109,51 @@ public class EscapeRoom
         }
       }
       // check trap
-      // just looks to see if theres a trap where the player is standing, no points change
+      // istrap looks at the space NEXT to the player, so we check all 4 sides
+      // (gamegui prints "A TRAP IS AHEAD" by itself if it finds one)
       else if (command.equals("t")){
-        if (game.isTrap(0,0)){
-          System.out.println("watch out, theres a trap here!");
+        if (game.isTrap(m,0) || game.isTrap(-m,0) || game.isTrap(0,-m) || game.isTrap(0,m)){
+          System.out.println("theres a trap next to you! type s to spring it");
         }
         else{
-          System.out.println("no trap here");
+          System.out.println("no traps next to you");
         }
       }
       // spring trap
-      // we have to check if theres a trap first before springing it
+      // traps are next to the player so we have to ask which way the trap is
       else if (command.equals("s")){
-        if (game.isTrap(0,0)){
+        System.out.println("which way is the trap? (r, l, u, d)");
+        String dir = in.nextLine();
+        int dx = 0;
+        int dy = 0;
+        // turn the letter into how far to look
+        if (dir.equals("r")){
+          dx = m;
+        }
+        else if (dir.equals("l")){
+          dx = -m;
+        }
+        else if (dir.equals("u")){
+          dy = -m;
+        }
+        else if (dir.equals("d")){
+          dy = m;
+        }
+
+        // only spring it if they typed a real direction
+        if (dx == 0 && dy == 0){
+          System.out.println("thats not a direction");
+        }
+        // we have to check if theres a trap first before springing it
+        else if (game.isTrap(dx,dy)){
           // theres a trap so spring it and add the points
-          score = score + game.springTrap(0,0);
+          score = score + game.springTrap(dx,dy);
           System.out.println("you sprung the trap!");
         }
         else{
-          // no trap here so they lose points for trying
-          score = score - 5;
-          System.out.println("there was no trap to spring, -5");
+          // no trap there, springtrap gives back a penalty so add that
+          score = score + game.springTrap(dx,dy);
+          System.out.println("there was no trap to spring");
         }
       }
       else if(command.equals("q")){
@@ -138,16 +166,11 @@ public class EscapeRoom
       if (play && moved){
         if (move==0){
           // the move worked so add 1
-          score = score + 1;
+          score++;
         }
         else{
           // movePlayer gave back a penalty (hit a wall or went off the board)
           score = score + move;
-        }
-
-        // if the player stepped onto a trap, warn them so they can spring it
-        if (game.isTrap(0,0)){
-          System.out.println("you stepped on a trap! type s to spring it");
         }
       }
     }
