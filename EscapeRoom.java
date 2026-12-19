@@ -95,22 +95,21 @@ public class EscapeRoom
         move = game.movePlayer(0,2*m);
         moved = true;
       }
+      // ira's part starts here
       // pick up prize
-      // pickupPrize gives points if theres a prize here and takes points away if there isnt
+      // pickupprize gives points if theres a prize here and takes points away if there isnt
       else if (command.equals("p")){
         int prize = game.pickupPrize();
         score = score + prize;
-        // tell the player what happened
         if (prize > 0){
-          System.out.println("you got a prize! +" + prize);
+          System.out.println("you got a prize!");
         }
         else{
-          System.out.println("no prize here :( " + prize);
+          System.out.println("no prize here");
         }
       }
       // check trap
-      // istrap looks at the space NEXT to the player, so we check all 4 sides
-      // (gamegui prints "A TRAP IS AHEAD" by itself if it finds one)
+      // istrap looks at the space next to the player so we check all 4 sides
       else if (command.equals("t")){
         if (game.isTrap(m,0) || game.isTrap(-m,0) || game.isTrap(0,-m) || game.isTrap(0,m)){
           System.out.println("theres a trap next to you! type s to spring it");
@@ -120,57 +119,37 @@ public class EscapeRoom
         }
       }
       // spring trap
-      // traps are next to the player so we have to ask which way the trap is
+      // check each side for a trap first, then spring the one we find
       else if (command.equals("s")){
-        System.out.println("which way is the trap? (r, l, u, d)");
-        String dir = in.nextLine();
-        int dx = 0;
-        int dy = 0;
-        // turn the letter into how far to look
-        if (dir.equals("r")){
-          dx = m;
+        if (game.isTrap(m,0)){
+          score = score + game.springTrap(m,0);
         }
-        else if (dir.equals("l")){
-          dx = -m;
+        else if (game.isTrap(-m,0)){
+          score = score + game.springTrap(-m,0);
         }
-        else if (dir.equals("u")){
-          dy = -m;
+        else if (game.isTrap(0,-m)){
+          score = score + game.springTrap(0,-m);
         }
-        else if (dir.equals("d")){
-          dy = m;
-        }
-
-        // only spring it if they typed a real direction
-        if (dx == 0 && dy == 0){
-          System.out.println("thats not a direction");
-        }
-        // we have to check if theres a trap first before springing it
-        else if (game.isTrap(dx,dy)){
-          // theres a trap so spring it and add the points
-          score = score + game.springTrap(dx,dy);
-          System.out.println("you sprung the trap!");
+        else if (game.isTrap(0,m)){
+          score = score + game.springTrap(0,m);
         }
         else{
-          // no trap there, springtrap gives back a penalty so add that
-          score = score + game.springTrap(dx,dy);
-          System.out.println("there was no trap to spring");
+          // no trap anywhere, springtrap gives back a penalty so add that
+          score = score + game.springTrap(m,0);
         }
       }
       else if(command.equals("q")){
         play = false;
       }
-
-      // update score
-      // only change the score here if the player is still playing AND they actually moved
-      // (so pickup and spring dont also get the +1)
+      // update score, only if they moved
       if (play && moved){
         if (move==0){
-          // the move worked so add 1
+          // move worked so add 1
           score++;
         }
         else{
-          // movePlayer gave back a penalty (hit a wall or went off the board)
-          score = score + move;
+          // hit a wall or went off the board so add the penalty
+          score += move;
         }
       }
     }
