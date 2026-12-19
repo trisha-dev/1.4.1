@@ -1,6 +1,6 @@
 # 1.4.1
 
-Code Output Screenshot
+Code Output Screenshot: Moved, jumped, picked up a prize and then prize disappeared.
 
 
 
